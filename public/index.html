@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Media - Mission Control</title>
+  <script src="/auth-check.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f0f23; color: #e2e8f0; min-height: 100vh; }
+    .container { max-width: 1300px; margin: 0 auto; padding: 40px 20px; }
+    h1 { color: #8b5cf6; font-size: 2.5rem; margin-bottom: 10px; }
+    .subtitle { color: #64748b; margin-bottom: 40px; }
+    .section { margin-bottom: 35px; }
+    .section-title { color: #64748b; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .card { background: #1e293b; border-radius: 10px; padding: 18px; text-decoration: none; color: inherit; transition: all 0.2s; border: 1px solid #334155; display: block; }
+    .card:hover { transform: translateY(-2px); border-color: #8b5cf6; background: #252542; }
+    .card-icon { font-size: 1.6rem; margin-bottom: 6px; }
+    .card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 3px; color: #fff; }
+    .card-desc { color: #64748b; font-size: 0.7rem; }
+    .stats { display: flex; gap: 25px; margin-bottom: 40px; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; color: #8b5cf6; }
+    .stat-label { color: #64748b; font-size: 0.8rem; }
+    .version { text-align: center; color: #334155; margin-top: 60px; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⚡ Mission Control</h1>
+    <p class="subtitle">Centro de mando</p>
+    
+    <div class="stats">
+      <div class="stat"><div class="stat-value">27</div><div class="stat-label">Investigaciones</div></div>
+      <div class="stat"><div class="stat-value">19</div><div class="stat-label">TikTok</div></div>
+      <div class="stat"><div class="stat-value">33</div><div class="stat-label">YouTube</div></div>
+      <div class="stat"><div class="stat-value">427</div><div class="stat-label">Tareas</div></div>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">💰 Finanzas</div>
+      <div class="grid">
+        <a href="/finanzas.html" class="card"><div class="card-icon">💰</div><div class="card-title">Dashboard</div><div class="card-desc">Resumen financiero</div></a>
+        <a href="/categorias.html" class="card"><div class="card-icon">🏷️</div><div class="card-title">Categorías</div><div class="card-desc">Gestión de categorías</div></a>
+        <a href="/import-csv.html" class="card"><div class="card-icon">📥</div><div class="card-title">Importar CSV</div><div class="card-desc">Importar transacciones</div></a>
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">🔬 Research & IA</div>
+      <div class="grid">
+        <a href="/research-links.html" class="card"><div class="card-icon">🔗</div><div class="card-title">Research Links</div><div class="card-desc">Enlaces con IA</div></a>
+        <a href="/research-viewer.html" class="card"><div class="card-icon">📖</div><div class="card-title">Investigaciones</div><div class="card-desc">Ver investigaciones</div></a>
+        <a href="/rag-search.html" class="card"><div class="card-icon">🔍</div><div class="card-title">RAG Search</div><div class="card-desc">Búsqueda semántica</div></a>
+        <a href="/chat-ollama.html" class="card"><div class="card-icon">💬</div><div class="card-title">Chat Ollama</div><div class="card-desc">Chat con IA local</div></a>
+        <a href="/text-to-speech.html" class="card"><div class="card-icon">🔊</div><div class="card-title">Text to Speech</div><div class="card-desc">Convertir texto a voz</div></a>
+        <a href="/predictions.html" class="card"><div class="card-icon">🔮</div><div class="card-title">Predicciones</div><div class="card-desc">Análisis predictivo</div></a>
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">📱 Content Tracking</div>
+      <div class="grid">
+        <a href="/content-viewer.html" class="card"><div class="card-icon">📺</div><div class="card-title">Ver Contenido</div><div class="card-desc">TikTok & YouTube</div></a>
+        <a href="/tiktok-creators.html" class="card"><div class="card-icon">👤</div><div class="card-title">Creadores TikTok</div><div class="card-desc">Administrar</div></a>
+        <a href="/extraction-monitor.html" class="card"><div class="card-icon">📡</div><div class="card-title">Monitor</div><div class="card-desc">Estado extracción</div></a>
+        <a href="/youtube-creators.html" class="card"><div class="card-icon">▶️</div><div class="card-title">YouTube</div><div class="card-desc">Creadores YouTube</div></a>
+        <a href="/youtube-summaries.html" class="card"><div class="card-icon">📝</div><div class="card-title">Summaries</div><div class="card-desc">Resúmenes YouTube</div></a>
+        <a href="/linkedin.html" class="card"><div class="card-icon">💼</div><div class="card-title">LinkedIn</div><div class="card-desc">Perfiles</div></a>
+        <a href="/trends.html" class="card"><div class="card-icon">📈</div><div class="card-title">Tendencias</div><div class="card-desc">Contenido en tendencia</div></a>
+        <a href="/add-creator.html" class="card"><div class="card-icon">➕</div><div class="card-title">Añadir Creador</div><div class="card-desc">Nuevo creador</div></a>
+        <a href="/transcription-manager.html" class="card"><div class="card-icon">🎬</div><div class="card-title">Transcripciones</div><div class="card-desc">Ver y transcribir</div></a>
+        <a href="/content-extractors.html" class="card"><div class="card-icon">📤</div><div class="card-title">Extractores</div><div class="card-desc">Extraer contenido</div></a>
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">📡 Integraciones</div>
+      <div class="grid">
+        <a href="/notion-sync.html" class="card"><div class="card-icon">📓</div><div class="card-title">Notion Sync</div><div class="card-desc">Sincronización</div></a>
+        <a href="/podcast.html" class="card"><div class="card-icon">🎙️</div><div class="card-title">Podcast</div><div class="card-desc">Generar audio</div></a>
+        <a href="/telegram-bot.html" class="card"><div class="card-icon">✈️</div><div class="card-title">Telegram Bot</div><div class="card-desc">Bot de Telegram</div></a>
+        <a href="/backup-drive.html" class="card"><div class="card-icon">💾</div><div class="card-title">Backup Drive</div><div class="card-desc">Google Drive</div></a>
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">📊 Analytics & Reports</div>
+      <div class="grid">
+        <a href="/analytics.html" class="card"><div class="card-icon">📊</div><div class="card-title">Analytics</div><div class="card-desc">Estadísticas</div></a>
+        <a href="/reports.html" class="card"><div class="card-icon">📋</div><div class="card-title">Reports</div><div class="card-desc">Informes</div></a>
+        <a href="/newsletter.html" class="card"><div class="card-icon">📰</div><div class="card-title">Newsletter</div><div class="card-desc">Boletín</div></a>
+        <a href="/sentiment.html" class="card"><div class="card-icon">❤️</div><div class="card-title">Sentiment</div><div class="card-desc">Análisis sentimiento</div></a>
+        <a href="/market-prognosis.html" class="card"><div class="card-icon">📉</div><div class="card-title">Markets</div><div class="card-desc">Bolsa</div></a>
+        <a href="/keywords.html" class="card"><div class="card-icon">🔑</div><div class="card-title">Keywords</div><div class="card-desc">Palabras clave</div></a>
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">🤖 Automations & Agents</div>
+      <div class="grid">
+        <a href="/agent-kanban.html" class="card"><div class="card-icon">📋</div><div class="card-title">Kanban</div><div class="card-desc">Tareas</div></a>
+        <a href="/cron-jobs.html" class="card"><div class="card-icon">⏰</div><div class="card-title">Cron Jobs</div><div class="card-desc">Tareas programadas</div></a>
+        <a href="/webhooks.html" class="card"><div class="card-icon">🔌</div><div class="card-title">Webhooks</div><div class="card-desc">Configuración</div></a>
+        <a href="/agent-analytics.html" class="card"><div class="card-icon">📈</div><div class="card-title">Agent Analytics</div><div class="card-desc">Estadísticas agentes</div></a>
+        <a href="/activity-timeline.html" class="card"><div class="card-icon">📅</div><div class="card-title">Timeline</div><div class="card-desc">Línea de tiempo</div></a>
+        <a href="/habits.html" class="card"><div class="card-icon">✅</div><div class="card-title">Hábitos</div><div class="card-desc">Seguimiento hábitos</div></a>
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">📚 Content & Media</div>
+      <div class="grid">
+        <a href="/books.html" class="card"><div class="card-icon">📚</div><div class="card-title">Libros</div><div class="card-desc">Biblioteca</div></a>
+        <a href="/comfyui-prompts.html" class="card"><div class="card-icon">🎨</div><div class="card-title">ComfyUI</div><div class="card-desc">Prompts</div></a>
+        <a href="/presentations.html" class="card"><div class="card-icon">📽️</div><div class="card-title">Presentaciones</div><div class="card-desc">Presentaciones</div></a>
+        <a href="/presentation-generator.html" class="card"><div class="card-icon">✨</div><div class="card-title">Generator</div><div class="card-desc">Generar presentaciones</div></a>
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">⚙️ System</div>
+      <div class="grid">
+        <a href="/health-status.html" class="card"><div class="card-icon">💚</div><div class="card-title">Health</div><div class="card-desc">Estado sistema</div></a>
+        <a href="/logs.html" class="card"><div class="card-icon">📜</div><div class="card-title">Logs</div><div class="card-desc">Registros</div></a>
+        <a href="/db-schema.html" class="card"><div class="card-icon">🗄️</div><div class="card-title">DB Schema</div><div class="card-desc">Esquema BD</div></a>
+        <a href="/er-diagram.html" class="card"><div class="card-icon">🔗</div><div class="card-title">ER Diagram</div><div class="card-desc">Diagrama entidades</div></a>
+      </div>
+    </div>
+    
+    <p class="version">AI Media v2026.3.12</p>
+  </div>
+</body>
+</html>

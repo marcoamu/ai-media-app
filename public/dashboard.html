@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+  <script>
+    // Check auth
+    if (!localStorage.getItem('auth')) {
+      window.location.href = '/login.html';
+    } else {
+      window.location.href = '/finanzas.html';
+    }
+  </script>
+</head>
+<body>
+  <p>Redirecting...</p>
+</body>
+</html>

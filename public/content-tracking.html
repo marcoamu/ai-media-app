@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>⚙️ Content Tracking Admin</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: sans-serif; background: #0f172a; color: white; padding: 20px; }
+    h1 { margin-bottom: 20px; }
+    h3 { margin: 20px 0 10px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab-btn { background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 12px 24px; border-radius: 8px; cursor: pointer; }
+    .tab-btn.active { background: #22c55e; color: white; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; }
+    .card { background: #1e293b; padding: 15px; border-radius: 10px; border: 2px solid #334155; }
+    .card.active { border-color: #22c55e; }
+    .name { font-weight: bold; }
+    .meta { font-size: 0.8rem; color: #64748b; }
+    .btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn-add { background: #22c55e; color: white; }
+    .btn-quit { background: #ef4444; color: white; }
+    a.home { color: #22c55e; margin-left: 20px; }
+  </style>
+</head>
+<body>
+  <a href="/" class="home">🏠 Inicio</a>
+  <h1>⚙️ Content Tracking Admin</h1>
+  
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this, 'tiktok')">🎵 TikTok</button>
+    <button class="tab-btn" onclick="switchTab(this, 'youtube')">📺 YouTube</button>
+    <button class="tab-btn" onclick="switchTab(this, 'linkedin')">💼 LinkedIn</button>
+  </div>
+  
+  <div id="tiktok" class="tab-content active">
+    <h3>🎵 Creadores TikTok</h3>
+    <div id="tiktok-list"></div>
+  </div>
+  
+  <div id="youtube" class="tab-content">
+    <h3>📺 Creadores YouTube</h3>
+    <div id="youtube-list"></div>
+  </div>
+  
+  <div id="linkedin" class="tab-content">
+    <h3>💼 LinkedIn</h3>
+    <div id="linkedin-list"></div>
+  </div>
+
+  <script>
+    var API = window.location.protocol + '//' + window.location.hostname + ':3001';
+    
+    function switchTab(btn, tab) {
+      var btns = document.querySelectorAll('.tab-btn');
+      for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); }
+      btn.classList.add('active');
+      var contents = document.querySelectorAll('.tab-content');
+      for (var i = 0; i < contents.length; i++) { contents[i].classList.remove('active'); }
+      document.getElementById(tab).classList.add('active');
+    }
+    
+    function renderCards(container, creators, tracking, plataforma) {
+      var ids = tracking.map(function(x) { return x.creator_id; });
+      var html = '';
+      for (var i = 0; i < creators.length; i++) {
+        var c = creators[i];
+        var inTrack = ids.indexOf(c.id) > -1;
+        html += '<div class="card ' + (inTrack ? 'active' : '') + '">';
+        html += '<div class="name">' + (c.display_name || c.channel_name || c.username) + '</div>';
+        html += '<div class="meta">' + (c.categoria || 'Tech') + '</div>';
+        html += '<button class="btn ' + (inTrack ? 'btn-quit' : 'btn-add') + '" ' +
+          'onclick="toggle(\'' + c.id + '\',\'' + plataforma + '\')">' + 
+          (inTrack ? 'Quitar' : 'Añadir') + '</button></div>';
+      }
+      document.getElementById(container).innerHTML = html || 'No hay creadores';
+    }
+    
+    function toggle(id, plataforma) {
+      fetch(API + '/api/tracking/add', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({creator_id: id, plataforma: plataforma})
+      }).then(function() { loadAll(); });
+    }
+    
+    function loadAll() {
+      fetch(API + '/api/creators').then(function(r) { return r.json(); }).then(function(data) {
+        fetch(API + '/api/tracking/list?plataforma=tiktok').then(function(t) { return t.json(); }).then(function(tracking) {
+          renderCards('tiktok-list', data, tracking, 'tiktok');
+        });
+      });
+      fetch(API + '/api/creators/youtube').then(function(r) { return r.json(); }).then(function(data) {
+        fetch(API + '/api/tracking/list?plataforma=youtube').then(function(t) { return t.json(); }).then(function(tracking) {
+          renderCards('youtube-list', data, tracking, 'youtube');
+        });
+      });
+      fetch(API + '/api/creators/linkedin').then(function(r) { return r.json(); }).then(function(data) {
+        var html = '';
+        for (var i = 0; i < data.length; i++) {
+          var c = data[i];
+          html += '<div class="card"><div class="name">' + (c.display_name || c.username) + '</div>';
+          html += '<div class="meta">' + (c.empresa || '') + ' - ' + (c.categoria || 'Tech') + '</div>';
+          html += '<a href="https://www.linkedin.com/company/' + c.username + '" target="_blank" class="btn btn-add">👁️ Ver</a></div>';
+        }
+        document.getElementById('linkedin-list').innerHTML = html || 'No hay creadores';
+      });
+    }
+    
+    loadAll();
+  </script>
+
+  <div class="extract-section" style="margin-top:30px;padding:20px;background:#1e293b;border-radius:12px;">
+    <h3 style="color:#8b5cf6;margin-bottom:15px">📥 Extraer Contenido</h3>
+    <div style="display:flex;gap:15px;align-wrap:wrap">
+      <div-items:center;flex>
+        <label style="color:#64748b;font-size:0.9rem">Plataforma:</label>
+        <select id="extract-platform" style="background:#0f172a;border:1px solid #334155;color:white;padding:10px;border-radius:6px">
+          <option value="tiktok">🎵 TikTok</option>
+          <option value="youtube">📺 YouTube</option>
+        </select>
+      </div>
+      <div>
+        <label style="color:#64748b;font-size:0.9rem">Videos por creador:</label>
+        <input type="number" id="extract-limit" value="5" min="1" max="20" style="background:#0f172a;border:1px solid #334155;color:white;padding:10px;border-radius:6px;width:80px">
+      </div>
+      <button onclick="extractContent()" style="background:#8b5cf6;color:white;border:none;padding:12px 24px;border-radius:8px;cursor:pointer;font-size:1rem">🔄 Extraer Ahora</button>
+    </div>
+    <p id="extract-status" style="margin-top:15px;color:#64748b;font-size:0.9rem"></p>
+  </div>
+
+  <script>
+    function extractContent() {
+      var platform = document.getElementById('extract-platform').value;
+      var limit = document.getElementById('extract-limit').value;
+      var status = document.getElementById('extract-status');
+      
+      status.innerText = '⏳ Extrayendo...';
+      
+      fetch(API + '/api/tracking/extract', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({plataforma: platform, limite: parseInt(limit)})
+      })
+      .then(r => r.json())
+      .then(d => {
+        status.innerText = '✅ ' + (d.message || d.extracted + ' videos extraídos');
+        setTimeout(() => loadAll(), 3000);
+      })
+      .catch(e => {
+        status.innerText = '❌ Error: ' + e.message;
+      });
+    }
+  </script>
+
+</body>
+</html>

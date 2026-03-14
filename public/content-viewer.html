@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>📺 Content Viewer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: sans-serif; background: #0f172a; color: white; padding: 20px; }
+    h1 { margin-bottom: 20px; }
+    .filters { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+    select, input { background: #1e293b; border: 1px solid #334155; color: white; padding: 10px; border-radius: 6px; }
+    .btn { background: #22c55e; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+    .btn-transcribe { background: #8b5cf6; }
+    .btn-translate { background: #f59e0b; }
+    .btn-expand { background: #334155; font-size: 0.75rem; padding: 4px 10px; }
+    .btn:hover { opacity: 0.9; }
+    a { color: #22c55e; text-decoration: none; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 15px; border: 1px solid #334155; }
+    .card-title { font-weight: bold; margin-bottom: 8px; font-size: 0.95rem; }
+    .card-meta { font-size: 0.85rem; color: #64748b; margin: 4px 0; }
+    .actions { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .transcription { margin-top: 12px; padding: 12px; background: #0f172a; border-radius: 8px; max-height: 120px; overflow-y: auto; font-size: 0.85rem; }
+    .trans-label { font-size: 0.75rem; color: #8b5cf6; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .expand-btn { background: #334155; color: #94a3b8; border: none; padding: 3px 8px; border-radius: 4px; cursor: pointer; font-size: 0.7rem; }
+    .status-ok { color: #22c55e; font-size: 0.75rem; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <div id="nav"></div>
+  <div class="filters">
+    <a href="/" style="color:#22c55e;margin-right:15px">🏠</a>
+    <select id="platform" onchange="render()"><option value="all">Todas</option><option value="tiktok">TikTok</option><option value="youtube">YouTube</option></select>
+    <select id="lang" onchange="render()"><option value="es">Español</option><option value="en">English</option></select>
+    <input type="text" id="search" placeholder="Buscar..." onkeyup="render()" style="width:200px">
+    <button class="btn" onclick="load()">🔄</button>
+  </div>
+  
+  <h1>📺 Contenido Extraído</h1>
+  <div id="content" style="color:#64748b">Cargando...</div>
+
+  <script src="/auth-check.js"></script>
+  <script>
+    var API = 'http://212.227.107.120:3001';
+    var allContent = [];
+    
+    function render() {
+      var platform = document.getElementById('platform').value;
+      var search = document.getElementById('search').value.toLowerCase();
+      var html = '';
+      
+      allContent.forEach(function(item) {
+        if (platform !== 'all' && item.plataforma !== platform) return;
+        if (search && (item.titulo || '').toLowerCase().indexOf(search) === -1) return;
+        
+        var icon = item.plataforma === 'tiktok' ? '🎵' : '📺';
+        var status = item.transcripcion_status;
+        var statusHtml = status === 'completed' ? '<span class="status-ok">✓ Transcrito</span>' : '';
+        var trans = item.transcripcion || '';
+        var truncated = trans.length > 150;
+        var showText = truncated ? trans.substring(0, 150) + '...' : trans;
+        
+        html += '<div class="card">';
+        html += '<div class="card-title">' + icon + ' ' + (item.titulo || 'Sin título').substring(0,55) + statusHtml + '</div>';
+        html += '<div class="card-meta">@' + item.username + ' | ' + (item.views || 0).toLocaleString() + ' views</div>';
+        
+        html += '<div class="actions">';
+        if (item.video_url) html += '<a href="' + item.video_url + '" target="_blank" class="btn">🔗 Ver</a>';
+        if (status !== 'completed') html += '<button class="btn btn-transcribe" onclick="transcribe(\'' + item.id + '\')">🎤</button>';
+        if (trans.length > 10) html += '<button class="btn btn-translate" onclick="translate(this, \'' + item.id + '\')">🌍</button>';
+        html += '</div>';
+        
+        if (trans.length > 10) {
+          html += '<div class="transcription" id="trans-' + item.id + '">';
+          html += '<div class="trans-label"><span>📝 TRANSCRIPCIÓN</span>';
+          if (truncated) html += '<button class="expand-btn" onclick="toggle(this, \'' + item.id + '\')">Ver más ▼</button>';
+          html += '</div>';
+          html += '<div id="text-' + item.id + '">' + showText + '</div></div>';
+        }
+        
+        html += '</div>';
+      });
+      
+      document.getElementById('content').innerHTML = html || '<p style="color:#64748b">No hay contenido</p>';
+    }
+    
+    function toggle(btn, id) {
+      var el = document.getElementById('trans-' + id);
+      var textEl = document.getElementById('text-' + id);
+      var fullText = allContent.find(function(x) { return x.id === id; }).transcripcion;
+      
+      if (el.style.maxHeight === '400px') {
+        el.style.maxHeight = '120px';
+        textEl.innerHTML = fullText.substring(0, 150) + '...';
+        btn.innerText = 'Ver más ▼';
+      } else {
+        el.style.maxHeight = '400px';
+        textEl.innerHTML = fullText;
+        btn.innerText = 'Ver menos ▲';
+      }
+    }
+    
+    function transcribe(id) {
+      if (!confirm('🎤 Iniciar transcripción?')) return;
+      fetch(API + '/api/content/' + id + '/transcribe-auto', { method: 'POST' })
+        .then(function(r) { return r.json(); })
+        .then(function(d) { alert(d.message || 'Iniciado'); setTimeout(load, 2000); })
+        .catch(function(e) { alert('Error: ' + e.message); });
+    }
+    
+    function translate(btn, id) {
+      var textEl = document.getElementById('text-' + id);
+      var lang = document.getElementById('lang').value;
+      var label = lang === 'es' ? '🌍 ESPAÑOL' : '🌍 ENGLISH';
+      document.querySelector('#trans-' + id + ' .trans-label span').innerText = label;
+    }
+    
+    function load() {
+      fetch(API + '/api/content-simple')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          allContent = (data.tiktok || []).map(function(x) { x.plataforma = 'tiktok'; return x; })
+            .concat((data.youtube || []).map(function(x) { x.plataforma = 'youtube'; return x; }));
+          render();
+        })
+        .catch(function(e) {
+          document.getElementById('content').innerHTML = 'Error: ' + e.message;
+        });
+    }
+    
+    load();
+  </script>
+</body>
+<script>fetch("/nav.html").then(r=>r.text()).then(h=>document.getElementById("nav").innerHTML=h);</script>
+</html>
